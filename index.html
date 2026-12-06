@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
   <meta name="pillowfort:mobile-ready" content="landscape">
-  <title>Paws and Clutter</title>
+  <title>Cookie Crasher</title>
   <script src="https://www.gstatic.com/pillowfort/storage/v1.js" crossorigin="anonymous"></script><script type="importmap">
   {
     "imports": {
@@ -44,7 +44,7 @@
       height: 100dvh;
       overflow: hidden;
       background: #2f2118;
-      font-family: 'Varela Round', sans-serif;
+      font-family: 'Varela Round', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'Nanum Gothic', 'WenQuanYi Zen Hei', sans-serif;
       color: #3d2817;
     }
 
@@ -306,6 +306,8 @@
       padding: 1px 6px;
       font-size: 11px;
       box-shadow: 0 2px 0 #cca67c;
+      flex-shrink: 0;
+      white-space: nowrap;
     }
 
     #floating-popups {
@@ -352,7 +354,7 @@
       border: 4px solid #e07b39;
       border-radius: 26px;
       padding: 20px 28px;
-      max-width: 440px;
+      max-width: 460px;
       width: 100%;
       text-align: center;
       box-shadow: 0 10px 0 #9f4f1d, 0 22px 45px rgba(24, 12, 5, 0.45);
@@ -383,24 +385,33 @@
     }
 
     .game-subtitle {
-      font-size: 15px;
-      line-height: 1.45;
+      font-size: 14.5px;
+      line-height: 1.55;
       color: #634128;
       margin: 0 0 18px;
+      word-break: keep-all;
     }
 
     .controls-preview {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
+      gap: 8px 10px;
       text-align: left;
       background: #fae8cf;
       border: 2px solid #e7be8c;
       border-radius: 16px;
       padding: 12px 14px;
       margin-bottom: 20px;
-      font-size: 13px;
+      font-size: 12.5px;
       color: #54351e;
+      word-break: keep-all;
+    }
+
+    .controls-preview > div {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
     }
 
     .start-btn {
@@ -508,7 +519,7 @@
       }
       .title-card {
         padding: 12px 20px;
-        max-width: 410px;
+        max-width: 440px;
         border-radius: 20px;
       }
       .title-badge {
@@ -523,7 +534,7 @@
       .game-subtitle {
         font-size: 12px;
         margin-bottom: 10px;
-        line-height: 1.3;
+        line-height: 1.35;
       }
       .controls-preview {
         padding: 8px 10px;
@@ -597,17 +608,17 @@
     <div id="title-overlay">
       <div class="title-card">
         <div class="title-badge">3D Cozy Sandbox Mischief</div>
-        <h1 class="game-title">Paws and Clutter</h1>
+        <h1 class="game-title">Cookie Crasher</h1>
         <p class="game-subtitle">
-          Explore the sunlit house, climb furniture to discover secret spots, knock down every mug and vase, and dodge the humans!
+          햇살 가득한 집을 탐험하고, 가구 위로 올라가 비밀 장소를 찾으며, 머그컵과 꽃병을 모두 넘어뜨리고 사람들을 피해 보세요!
         </p>
         <div class="controls-preview">
-          <div><span class="key-tag">WASD / Arrows</span> Move</div>
-          <div><span class="key-tag">Space</span> Jump / Climb</div>
-          <div><span class="key-tag">Click / E</span> Swat &amp; Scratch</div>
-          <div><span class="key-tag">Shift</span> Sneak &amp; Hide</div>
-          <div><span class="key-tag">Q / R-Click</span> Drag Toys</div>
-          <div><span class="key-tag">Drag Mouse</span> Orbit Cam</div>
+          <div><span class="key-tag">WASD / Arrows</span> 이동</div>
+          <div><span class="key-tag">Space</span> 점프 / 오르기</div>
+          <div><span class="key-tag">Click / E</span> 치기 &amp; 긁기</div>
+          <div><span class="key-tag">Shift</span> 살금살금 / 숨기</div>
+          <div><span class="key-tag">Q / R-Click</span> 장난감 끌기</div>
+          <div><span class="key-tag">Drag Mouse</span> 카메라 회전</div>
         </div>
         <button class="start-btn" id="btn-start" type="button">Start Mischief</button>
       </div>

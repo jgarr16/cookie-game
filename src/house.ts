@@ -62,7 +62,17 @@ export class HouseWorld {
 
   public async loadModels(): Promise<void> {
     const gltfLoader = new GLTFLoader();
-    const modelNames = ['sofa', 'vase', 'treat_jar', 'plant_pot', 'mug'] as const;
+    const modelNames = [
+      'sofa',
+      'vase',
+      'treat_jar',
+      'plant_pot',
+      'mug',
+      'cookie_jar',
+      'teapot',
+      'cookie_plate',
+      'cat_figurine',
+    ] as const;
     await Promise.all(
       modelNames.map(async (name) => {
         const gltf = await gltfLoader.loadAsync(`assets/models/${name}.glb`);
@@ -667,23 +677,36 @@ export class HouseWorld {
       { kind: 'vase', x: -5.95, y: 0.56, z: 2.08 },
       { kind: 'mug', x: -6.75, y: 0.56, z: 1.82 },
       { kind: 'mug', x: -5.32, y: 0.56, z: 2.28 },
+      { kind: 'cookie_plate', x: -5.42, y: 0.56, z: 1.78 },
+      { kind: 'teapot', x: -6.28, y: 0.56, z: 1.74 },
       { kind: 'book', x: -6.55, y: 0.56, z: 2.42, color: 0xd9594c },
       { kind: 'yarn', x: -4.8, y: 0.14, z: 1.1, color: 0xe64d6d },
 
-      // Living room Side Table & Bookshelf
+      // Living room Side Table & Bookshelf (including high tiers!)
       { kind: 'mug', x: -8.12, y: 0.78, z: 4.82 },
       { kind: 'plant_pot', x: -8.62, y: 0.78, z: 5.32 },
+      { kind: 'cookie_jar', x: -8.62, y: 0.78, z: 4.82 },
       { kind: 'vase', x: -10.45, y: 1.18, z: 5.5 },
+      { kind: 'cat_figurine', x: -10.22, y: 1.18, z: 5.86 },
       { kind: 'book', x: -10.55, y: 1.18, z: 4.9, color: 0x3b8ea5 },
       { kind: 'book', x: -10.55, y: 1.98, z: 4.5, color: 0xf4a261 },
       { kind: 'treat_jar', x: -10.45, y: 1.98, z: 3.9 },
+      { kind: 'teapot', x: -10.22, y: 1.98, z: 4.86 },
+      { kind: 'cookie_jar', x: -10.55, y: 2.89, z: 3.85 },
+      { kind: 'cat_figurine', x: -10.55, y: 2.89, z: 5.75 },
 
-      // TV Console & Fireplace Mantle
+      // TV Console & Fireplace Mantle / Hearth
       { kind: 'plant_pot', x: -10.9, y: 0.73, z: -0.95 },
+      { kind: 'cat_figurine', x: -10.76, y: 0.73, z: -1.65 },
+      { kind: 'cookie_plate', x: -10.76, y: 0.73, z: -2.35 },
       { kind: 'vase', x: -10.9, y: 0.73, z: -3.05 },
       { kind: 'yarn', x: -8.8, y: 0.14, z: -1.8, color: 0x52b788 },
-      { kind: 'vase', x: -6.7, y: 1.39, z: -8.0 },
-      { kind: 'plant_pot', x: -5.3, y: 1.39, z: -8.0 },
+      { kind: 'teapot', x: -7.02, y: 1.39, z: -7.96 },
+      { kind: 'vase', x: -6.55, y: 1.39, z: -8.0 },
+      { kind: 'cat_figurine', x: -6.0, y: 1.39, z: -7.92 },
+      { kind: 'plant_pot', x: -5.45, y: 1.39, z: -8.0 },
+      { kind: 'cookie_jar', x: -4.95, y: 1.39, z: -7.96 },
+      { kind: 'bowl', x: -4.95, y: 0.37, z: -7.68, color: 0xe9c46a },
 
       // Kitchen Dining Table & Window Sill
       { kind: 'vase', x: 4.5, y: 0.91, z: -3.5 },
@@ -733,7 +756,17 @@ export class HouseWorld {
     let isSphere = false;
     let sphereRadius = 0.14;
 
-    if (kind === 'vase' || kind === 'treat_jar' || kind === 'plant_pot' || kind === 'mug') {
+    const isGlbFragile =
+      kind === 'vase' ||
+      kind === 'treat_jar' ||
+      kind === 'plant_pot' ||
+      kind === 'mug' ||
+      kind === 'cookie_jar' ||
+      kind === 'teapot' ||
+      kind === 'cookie_plate' ||
+      kind === 'cat_figurine';
+
+    if (isGlbFragile) {
       const tpl = this.modelTemplates.get(kind);
       mesh = tpl ? tpl.clone() : new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.25, 8));
       fragile = true;
@@ -749,6 +782,22 @@ export class HouseWorld {
         halfExtents.set(0.15, 0.22, 0.15);
         points = 65;
         shardColor = 0xc96b45;
+      } else if (kind === 'cookie_jar') {
+        halfExtents.set(0.15, 0.21, 0.15);
+        points = 95;
+        shardColor = 0xf4e3c1;
+      } else if (kind === 'teapot') {
+        halfExtents.set(0.16, 0.15, 0.14);
+        points = 80;
+        shardColor = 0x73b08e;
+      } else if (kind === 'cookie_plate') {
+        halfExtents.set(0.17, 0.045, 0.17);
+        points = 60;
+        shardColor = 0xf0ece1;
+      } else if (kind === 'cat_figurine') {
+        halfExtents.set(0.10, 0.17, 0.10);
+        points = 90;
+        shardColor = 0xf5d47a;
       } else {
         halfExtents.set(0.08, 0.08, 0.08);
         points = 50;
@@ -813,7 +862,7 @@ export class HouseWorld {
 
     const spawnY = y + (isSphere ? sphereRadius : halfExtents.y) + 0.01;
     // Offset child GLB down by halfExtents.y so mesh center aligns with rigid body center
-    if (kind === 'vase' || kind === 'treat_jar' || kind === 'plant_pot' || kind === 'mug') {
+    if (isGlbFragile) {
       const wrapper = new THREE.Group();
       mesh.position.y = -halfExtents.y;
       wrapper.add(mesh);

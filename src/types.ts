@@ -15,7 +15,20 @@ export interface SecretSpotDef {
   markerGroup?: THREE.Group;
 }
 
-export type PropKind = 'vase' | 'treat_jar' | 'plant_pot' | 'mug' | 'book' | 'yarn' | 'bowl' | 'cereal' | 'slipper';
+export type PropKind =
+  | 'vase'
+  | 'treat_jar'
+  | 'plant_pot'
+  | 'mug'
+  | 'cookie_jar'
+  | 'teapot'
+  | 'cookie_plate'
+  | 'cat_figurine'
+  | 'book'
+  | 'yarn'
+  | 'bowl'
+  | 'cereal'
+  | 'slipper';
 
 export interface InteractiveProp {
   id: string;

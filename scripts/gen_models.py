@@ -458,13 +458,152 @@ def build_mug():
     export_glb("mug.glb")
 
 
+def build_cookie_jar():
+    clear_scene()
+    ceramic = make_mat("CookieJarCeramic", (0.96, 0.90, 0.78), roughness=0.26)
+    stripe = make_mat("CookieJarStripe", (0.84, 0.34, 0.26), roughness=0.32)
+    lid_mat = make_mat("CookieJarLid", (0.68, 0.36, 0.22), roughness=0.42)
+    cookie_dough = make_mat("CookieDough", (0.78, 0.50, 0.24), roughness=0.72)
+    choc_chip = make_mat("ChocChip", (0.18, 0.09, 0.05), roughness=0.45)
+
+    root = create_empty("CookieJarRoot", (0, 0, 0))
+    # Plump ceramic cookie jar body
+    create_cyl("Base", 0.11, 0.04, (0, 0, 0.02), (0, 0, 0), ceramic, parent=root, verts=14)
+    belly = create_sphere("Belly", 0.155, (0, 0, 0.165), (1.0, 1.0, 1.05), ceramic, parent=root, segs=16, rings=10)
+    for p in belly.data.polygons:
+        p.use_smooth = True
+    # Decorative warm-red ceramic band around middle
+    create_cyl("Band", 0.157, 0.042, (0, 0, 0.165), (0, 0, 0), stripe, parent=root, verts=16)
+    # Collar rim & snugly fitted terracotta lid
+    create_cyl("Rim", 0.125, 0.04, (0, 0, 0.305), (0, 0, 0), ceramic, parent=root, verts=14)
+    create_cyl("LidBase", 0.138, 0.036, (0, 0, 0.335), (0, 0, 0), lid_mat, parent=root, verts=14)
+    create_sphere("LidDome", 0.12, (0, 0, 0.352), (1.0, 1.0, 0.35), lid_mat, parent=root, segs=14, rings=6)
+    # Cute chocolate-chip cookie knob on top of lid
+    create_cyl("CookieKnob", 0.048, 0.022, (0, 0, 0.402), (0, 0, 0), cookie_dough, parent=root, verts=12)
+    for cx, cy in ((-0.018, 0.012), (0.018, 0.015), (0.0, -0.020), (0.022, -0.010)):
+        create_sphere(f"KnobChip_{cx:.2f}_{cy:.2f}", 0.008, (cx, cy, 0.413), (1, 1, 0.6), choc_chip, parent=root, segs=6, rings=5)
+    # Front cookie emblem medallion (-Y is front)
+    create_cyl("EmblemCookie", 0.052, 0.018, (0, -0.152, 0.165), (math.radians(90), 0, 0), cookie_dough, parent=root, verts=12)
+    for cx, cz in ((-0.020, 0.015), (0.018, 0.018), (-0.012, -0.018), (0.020, -0.012), (0.0, 0.002)):
+        create_sphere(f"EmblemChip_{cx:.2f}_{cz:.2f}", 0.008, (cx, -0.162, 0.165 + cz), (1, 0.6, 1), choc_chip, parent=root, segs=6, rings=5)
+
+    export_glb("cookie_jar.glb")
+
+
+def build_teapot():
+    clear_scene()
+    sage = make_mat("TeapotSage", (0.42, 0.68, 0.56), roughness=0.22)
+    cream = make_mat("TeapotTrim", (0.97, 0.93, 0.84), roughness=0.28)
+    gold = make_mat("TeapotGold", (0.92, 0.72, 0.24), roughness=0.25, metallic=0.55)
+
+    root = create_empty("TeapotRoot", (0, 0, 0))
+    # Foot & plump rounded teapot body
+    create_cyl("Foot", 0.088, 0.028, (0, 0, 0.014), (0, 0, 0), cream, parent=root, verts=14)
+    body = create_sphere("Body", 0.138, (0, 0, 0.13), (1.06, 1.0, 0.84), sage, parent=root, segs=16, rings=10)
+    for p in body.data.polygons:
+        p.use_smooth = True
+    # Cream decorative stripe & lid
+    create_cyl("Stripe", 0.144, 0.026, (0, 0, 0.13), (0, 0, 0), cream, parent=root, verts=16)
+    create_cyl("LidRim", 0.082, 0.022, (0, 0, 0.238), (0, 0, 0), cream, parent=root, verts=14)
+    create_sphere("LidDome", 0.075, (0, 0, 0.252), (1.0, 1.0, 0.48), sage, parent=root, segs=12, rings=6)
+    create_sphere("LidFinial", 0.024, (0, 0, 0.295), (1, 1, 1), gold, parent=root, segs=8, rings=6)
+    # Angled pouring spout on +X side
+    create_cone("SpoutBase", 0.036, 0.022, 0.125, (0.145, 0, 0.145), (0, math.radians(52), 0), sage, parent=root, verts=10)
+    create_cyl("SpoutTip", 0.022, 0.032, (0.20, 0, 0.195), (0, math.radians(28), 0), cream, parent=root, verts=10)
+    # Curved C-handle on -X side
+    create_box("HandleTop", (0.085, 0.024, 0.024), (-0.145, 0, 0.195), cream, parent=root, bevel=0.006)
+    create_box("HandleSide", (0.024, 0.024, 0.115), (-0.185, 0, 0.138), cream, parent=root, bevel=0.006)
+    create_box("HandleBot", (0.085, 0.024, 0.024), (-0.145, 0, 0.082), cream, parent=root, bevel=0.006)
+
+    export_glb("teapot.glb")
+
+
+def build_cookie_plate():
+    clear_scene()
+    porcelain = make_mat("PlatePorcelain", (0.97, 0.95, 0.90), roughness=0.22)
+    rim_blue = make_mat("PlateRimBlue", (0.28, 0.50, 0.74), roughness=0.26)
+    cookie_dough = make_mat("PlateCookie", (0.80, 0.52, 0.24), roughness=0.74)
+    choc_chip = make_mat("PlateChocChip", (0.18, 0.09, 0.05), roughness=0.45)
+
+    root = create_empty("CookiePlateRoot", (0, 0, 0))
+    # Porcelain dessert plate with cobalt rim
+    create_cone("PlateBase", 0.12, 0.185, 0.028, (0, 0, 0.014), (0, 0, 0), porcelain, parent=root, verts=18)
+    create_cyl("PlateRim", 0.188, 0.012, (0, 0, 0.028), (0, 0, 0), rim_blue, parent=root, verts=18)
+    create_cyl("PlateInner", 0.162, 0.008, (0, 0, 0.030), (0, 0, 0), porcelain, parent=root, verts=16)
+
+    # 3 golden chocolate-chip cookies stacked playfully on the plate
+    cookie_specs = [
+        ((-0.055, -0.025, 0.044), (0, 0, 0)),
+        ((0.052, 0.020, 0.044), (0, 0, 0.4)),
+        ((0.0, -0.005, 0.066), (math.radians(8), math.radians(-6), 0.2)),
+    ]
+    for idx, (loc, rot) in enumerate(cookie_specs):
+        create_cyl(f"Cookie_{idx}", 0.056, 0.020, loc, rot, cookie_dough, parent=root, verts=12)
+        for j, (dx, dy) in enumerate(((-0.022, 0.014), (0.020, 0.016), (-0.010, -0.022), (0.024, -0.012))):
+            create_sphere(
+                f"Chip_{idx}_{j}",
+                0.009,
+                (loc[0] + dx, loc[1] + dy, loc[2] + 0.011),
+                (1, 1, 0.6),
+                choc_chip,
+                parent=root,
+                segs=6,
+                rings=4,
+            )
+
+    export_glb("cookie_plate.glb")
+
+
+def build_cat_figurine():
+    clear_scene()
+    porcelain = make_mat("FigurinePorcelain", (0.98, 0.95, 0.88), roughness=0.16)
+    gold = make_mat("FigurineGold", (0.95, 0.75, 0.22), roughness=0.22, metallic=0.6)
+    ribbon = make_mat("FigurineRibbon", (0.86, 0.22, 0.24), roughness=0.35)
+    eye = make_mat("FigurineEye", (0.10, 0.08, 0.08), roughness=0.15)
+    ear_pink = make_mat("FigurineEar", (0.94, 0.56, 0.50), roughness=0.35)
+
+    root = create_empty("CatFigurineRoot", (0, 0, 0))
+    # Pedestal cushion base
+    create_cyl("Pedestal", 0.095, 0.028, (0, 0, 0.014), (0, 0, 0), ribbon, parent=root, verts=14)
+    # Sitting chubby lucky-cat body
+    body = create_sphere("Body", 0.088, (0, 0, 0.108), (0.96, 0.90, 1.15), porcelain, parent=root, segs=14, rings=10)
+    for p in body.data.polygons:
+        p.use_smooth = True
+    # Collar ribbon + gold coin charm
+    create_cyl("Collar", 0.068, 0.020, (0, 0, 0.178), (0, 0, 0), ribbon, parent=root, verts=12)
+    create_cyl("CoinCharm", 0.026, 0.010, (0, -0.074, 0.156), (math.radians(82), 0, 0), gold, parent=root, verts=10)
+    # Round head + ears
+    head = create_sphere("Head", 0.078, (0, -0.005, 0.242), (1.05, 0.95, 0.92), porcelain, parent=root, segs=14, rings=10)
+    for p in head.data.polygons:
+        p.use_smooth = True
+    for side, sx in (("L", -0.048), ("R", 0.048)):
+        rot = (0, math.radians(-16 if sx < 0 else 16), 0)
+        create_cone(f"EarOuter_{side}", 0.030, 0.004, 0.062, (sx, 0, 0.315), rot, gold, parent=root, verts=8)
+        create_cone(f"EarInner_{side}", 0.018, 0.002, 0.040, (sx, -0.012, 0.312), rot, ear_pink, parent=root, verts=8)
+        create_sphere(f"Eye_{side}", 0.012, (sx * 0.62, -0.072, 0.248), (1, 0.6, 1), eye, parent=root, segs=8, rings=6)
+    create_sphere("Nose", 0.009, (0, -0.079, 0.232), (1.1, 0.7, 0.8), ear_pink, parent=root, segs=6, rings=5)
+    # Raised lucky beckoning paw (right) & resting paw (left)
+    create_sphere("PawRaised", 0.028, (0.068, -0.045, 0.215), (0.85, 0.85, 1.35), porcelain, parent=root, segs=8, rings=6)
+    create_sphere("PawRest", 0.026, (-0.055, -0.062, 0.095), (0.9, 1.1, 0.8), porcelain, parent=root, segs=8, rings=6)
+
+    export_glb("cat_figurine.glb")
+
+
 if __name__ == "__main__":
-    build_kitten()
-    build_human("human_maya.glb", (0.86, 0.42, 0.36), (0.26, 0.32, 0.46), (0.24, 0.16, 0.12), (0.94, 0.76, 0.64), has_apron=False)
-    build_human("human_leo.glb", (0.34, 0.62, 0.52), (0.34, 0.28, 0.24), (0.18, 0.14, 0.12), (0.82, 0.62, 0.49), has_apron=True)
-    build_sofa()
-    build_vase()
-    build_treat_jar()
-    build_plant_pot()
-    build_mug()
+    import sys
+
+    only_new = "--only-new" in sys.argv
+    if not only_new:
+        build_kitten()
+        build_human("human_maya.glb", (0.86, 0.42, 0.36), (0.26, 0.32, 0.46), (0.24, 0.16, 0.12), (0.94, 0.76, 0.64), has_apron=False)
+        build_human("human_leo.glb", (0.34, 0.62, 0.52), (0.34, 0.28, 0.24), (0.18, 0.14, 0.12), (0.82, 0.62, 0.49), has_apron=True)
+        build_sofa()
+        build_vase()
+        build_treat_jar()
+        build_plant_pot()
+        build_mug()
+    build_cookie_jar()
+    build_teapot()
+    build_cookie_plate()
+    build_cat_figurine()
     print("All GLB models built successfully!")

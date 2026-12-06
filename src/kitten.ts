@@ -264,16 +264,16 @@ export class KittenController {
 
     // Jump / Pounce
     if (this.jumpBufferTimer > 0 && this.coyoteTimer > 0) {
-      this.velocity.y = this.sneaking ? 5.2 : 6.45; // Reaches ~1.35m height cleanly!
+      this.velocity.y = this.sneaking ? 6.6 : 8.45; // High athletic leap (~2.15m) to reach high bookshelves & furniture!
       if (mag > 0.1 && !this.sneaking) {
-        this.velocity.x += dirX * 1.45;
-        this.velocity.z += dirZ * 1.45;
+        this.velocity.x += dirX * 1.85;
+        this.velocity.z += dirZ * 1.85;
       }
       this.grounded = false;
       this.coyoteTimer = 0;
       this.jumpBufferTimer = 0;
       this.audio.play('jump', 0.1);
-      this.particles.spawnDust(this.position, 5);
+      this.particles.spawnDust(this.position, 6);
     }
 
     // Gravity
@@ -329,7 +329,7 @@ export class KittenController {
     );
     const hit = this.world.castRay(
       shadowRay,
-      6.0,
+      8.0,
       true,
       RAPIER.QueryFilterFlags.EXCLUDE_DYNAMIC,
       undefined,
@@ -338,9 +338,9 @@ export class KittenController {
     const groundY = hit ? this.position.y + 0.15 - hit.timeOfImpact : 0;
     const heightAbove = Math.max(0, this.position.y - groundY);
     this.shadowBlob.position.set(this.position.x, groundY + 0.018, this.position.z);
-    const shadowScale = Math.max(0.45, 1.0 - heightAbove * 0.28);
+    const shadowScale = Math.max(0.42, 1.0 - heightAbove * 0.18);
     this.shadowBlob.scale.setScalar(shadowScale);
-    (this.shadowBlob.material as THREE.MeshBasicMaterial).opacity = Math.max(0.1, 0.28 - heightAbove * 0.08);
+    (this.shadowBlob.material as THREE.MeshBasicMaterial).opacity = Math.max(0.1, 0.28 - heightAbove * 0.05);
 
     if (this.swatTimer > 0) {
       this.swatTimer = Math.max(0, this.swatTimer - dt);
@@ -410,7 +410,7 @@ export class KittenController {
     if (this.bodyPivot) {
       const bob = moving ? Math.abs(Math.sin(this.walkPhase)) * 0.025 : Math.sin(this.idlePhase) * 0.008;
       this.bodyPivot.position.y = 0.24 + bob;
-      this.bodyPivot.rotation.x = !this.grounded ? THREE.MathUtils.clamp(-this.velocity.y * 0.06, -0.35, 0.35) : 0;
+      this.bodyPivot.rotation.x = !this.grounded ? THREE.MathUtils.clamp(-this.velocity.y * 0.055, -0.42, 0.42) : 0;
       this.bodyPivot.rotation.z = this.swatTimer > 0 ? Math.sin((this.swatTimer / 0.28) * Math.PI) * -0.18 : 0;
     }
 

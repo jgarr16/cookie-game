@@ -505,8 +505,19 @@ async function bootstrap() {
         propsBroken++;
         const pos = new THREE.Vector3(t.x, t.y + 0.1, t.z);
         particles.spawnShatter(pos, p.shardColor);
+        const isCookieProp = p.kind === 'cookie_jar' || p.kind === 'cookie_plate';
+        if (isCookieProp) {
+          particles.spawnBurst(pos, 10, 0xc87d3b, {
+            speed: 3.3,
+            upBoost: 2.9,
+            gravity: 13.5,
+            scale: 0.85,
+            life: 0.72,
+            shape: 'chip',
+          });
+        }
         audio.play('ceramic_shatter', 0.1, 80);
-        awardChaos(p.points, pos, 'SHATTER!');
+        awardChaos(p.points, pos, isCookieProp ? 'CRUNCH!' : 'SHATTER!');
         humans.notifyNoise(pos);
       } else if (!p.knocked && (fellOff || p.spawnPos.distanceTo(p.mesh.position) > 0.45)) {
         p.knocked = true;
