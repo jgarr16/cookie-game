@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="pillowfort:mobile-ready" content="landscape">
+  <title>Paws and Clutter</title>
+  <script src="https://www.gstatic.com/pillowfort/storage/v1.js" crossorigin="anonymous"></script><script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/",
+      "@dimforge/rapier3d-compat": "https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/dist/rapier.mjs"
+    }
+  }
+  </script>
+  <script src="https://www.gstatic.com/pillowfort/touch-gamepad/v1.js" crossorigin="anonymous"></script>
+  <style>
+    @font-face {
+      font-family: 'Lilita One';
+      src: url('assets/fonts/LilitaOne-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Varela Round';
+      src: url('assets/fonts/VarelaRound-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background: #2f2118;
+      font-family: 'Varela Round', sans-serif;
+      color: #3d2817;
+    }
+
+    #game-root {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      outline: none;
+    }
+
+    #ui-layer {
+      position: absolute;
+      inset: 0;
+      padding: 16px;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 10;
+    }
+
+    .hud-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .hud-left {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    .hud-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      min-width: 0;
+      pointer-events: none;
+    }
+
+    .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .pill-card {
+      background: rgba(255, 248, 236, 0.92);
+      border: 3px solid #d9823b;
+      border-radius: 18px;
+      padding: 8px 14px;
+      box-shadow: 0 5px 0 rgba(122, 62, 22, 0.28), 0 8px 18px rgba(45, 24, 10, 0.22);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .score-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #9e5624;
+      line-height: 1.1;
+    }
+
+    .score-value {
+      font-family: 'Lilita One', cursive;
+      font-size: 28px;
+      color: #d95224;
+      line-height: 1;
+      text-shadow: 0 2px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    .best-badge {
+      font-size: 12px;
+      color: #7c4d2b;
+      background: #fbe6c8;
+      padding: 3px 8px;
+      border-radius: 10px;
+      border: 1.5px solid #e6b885;
+    }
+
+    .combo-pill {
+      background: linear-gradient(135deg, #ff7e36, #eb4838);
+      color: #fff9f0;
+      border: 2.5px solid #fff2d6;
+      border-radius: 14px;
+      padding: 5px 12px;
+      box-shadow: 0 4px 0 rgba(138, 37, 20, 0.35);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      transform: translateY(-6px) scale(0.92);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .combo-pill.active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .combo-label {
+      font-family: 'Lilita One', cursive;
+      font-size: 18px;
+      letter-spacing: 0.03em;
+    }
+
+    .combo-bar-track {
+      width: 64px;
+      height: 8px;
+      background: rgba(65, 16, 10, 0.35);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .combo-bar-fill {
+      width: 100%;
+      height: 100%;
+      background: #ffe373;
+      border-radius: 99px;
+      transform-origin: left center;
+    }
+
+    .hud-btn {
+      pointer-events: auto;
+      cursor: pointer;
+      font-family: 'Varela Round', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: #4f2f19;
+      background: rgba(255, 248, 236, 0.94);
+      border: 2.5px solid #d9823b;
+      border-radius: 14px;
+      padding: 8px 12px;
+      box-shadow: 0 4px 0 rgba(122, 62, 22, 0.28);
+      transition: transform 0.1s ease, background 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hud-btn:hover {
+      background: #fff2dc;
+      transform: translateY(-1px);
+    }
+
+    .hud-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 rgba(122, 62, 22, 0.28);
+    }
+
+    .secrets-pill {
+      background: rgba(255, 248, 236, 0.92);
+      border: 2.5px solid #eab336;
+      border-radius: 14px;
+      padding: 7px 12px;
+      box-shadow: 0 4px 0 rgba(138, 92, 16, 0.24);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 14px;
+      color: #6b4316;
+    }
+
+    .secrets-count {
+      font-family: 'Lilita One', cursive;
+      font-size: 18px;
+      color: #d68511;
+    }
+
+    .toast-banner {
+      background: rgba(61, 40, 23, 0.90);
+      color: #fff6e5;
+      border: 2.5px solid #f7c059;
+      border-radius: 16px;
+      padding: 8px 18px;
+      font-family: 'Lilita One', cursive;
+      font-size: 19px;
+      letter-spacing: 0.02em;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+      opacity: 0;
+      transform: translateY(-8px) scale(0.95);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: min(460px, 70vw);
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .status-pill {
+      background: rgba(45, 92, 82, 0.90);
+      color: #e8fff8;
+      border: 2px solid #8ce0cb;
+      border-radius: 99px;
+      padding: 4px 12px;
+      font-size: 13px;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .status-pill.show {
+      opacity: 1;
+    }
+
+    .status-pill.alerted {
+      background: rgba(196, 46, 41, 0.92);
+      border-color: #ffd089;
+      color: #fff8eb;
+    }
+
+    .hud-bottom {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      width: 100%;
+      pointer-events: none;
+    }
+
+    .hint-bar {
+      background: rgba(52, 34, 21, 0.78);
+      color: #fff3df;
+      border: 1.5px solid rgba(255, 217, 158, 0.45);
+      border-radius: 99px;
+      padding: 6px 16px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+
+    .key-tag {
+      background: #ffefd6;
+      color: #513119;
+      font-weight: 700;
+      border-radius: 6px;
+      padding: 1px 6px;
+      font-size: 11px;
+      box-shadow: 0 2px 0 #cca67c;
+    }
+
+    #floating-popups {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 8;
+    }
+
+    .float-pop {
+      position: absolute;
+      font-family: 'Lilita One', cursive;
+      font-size: 22px;
+      color: #ffdf66;
+      text-shadow: 0 2px 0 #70260a, 0 4px 10px rgba(0, 0, 0, 0.45);
+      transform: translate(-50%, -50%);
+      white-space: nowrap;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    /* Title Overlay over Live 3D World */
+    #title-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at 50% 45%, rgba(44, 26, 14, 0.18), rgba(34, 19, 10, 0.56));
+      z-index: 20;
+      pointer-events: auto;
+      transition: opacity 0.1s ease;
+    }
+
+    #title-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .title-card {
+      background: rgba(255, 248, 235, 0.92);
+      border: 4px solid #e07b39;
+      border-radius: 26px;
+      padding: 20px 28px;
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 10px 0 #9f4f1d, 0 22px 45px rgba(24, 12, 5, 0.45);
+    }
+
+    body.on-title .hud-bottom {
+      display: none;
+    }
+
+    .title-badge {
+      display: inline-block;
+      background: #ffe0aa;
+      color: #8f4717;
+      border: 2px solid #e9a34a;
+      border-radius: 99px;
+      padding: 4px 14px;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .game-title {
+      font-family: 'Lilita One', cursive;
+      font-size: clamp(38px, 6vw, 54px);
+      color: #db5624;
+      margin: 0 0 8px;
+      line-height: 1.02;
+      text-shadow: 0 3px 0 #ffe3b8;
+    }
+
+    .game-subtitle {
+      font-size: 15px;
+      line-height: 1.45;
+      color: #634128;
+      margin: 0 0 18px;
+    }
+
+    .controls-preview {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      text-align: left;
+      background: #fae8cf;
+      border: 2px solid #e7be8c;
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      color: #54351e;
+    }
+
+    .start-btn {
+      cursor: pointer;
+      font-family: 'Lilita One', cursive;
+      font-size: 24px;
+      letter-spacing: 0.03em;
+      color: #fffaf0;
+      background: linear-gradient(180deg, #ff8b3d, #e05324);
+      border: 3px solid #fff2d6;
+      border-radius: 18px;
+      padding: 13px 34px;
+      box-shadow: 0 6px 0 #9b3011, 0 10px 22px rgba(96, 30, 8, 0.35);
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .start-btn:hover {
+      filter: brightness(1.06);
+      transform: translateY(-2px);
+    }
+
+    .start-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 3px 0 #9b3011;
+    }
+
+    /* Help Modal */
+    #help-modal {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(34, 19, 10, 0.55);
+      z-index: 25;
+      pointer-events: auto;
+    }
+
+    #help-modal.hidden {
+      display: none;
+    }
+
+    .help-card {
+      background: #fff8eb;
+      border: 4px solid #d9823b;
+      border-radius: 24px;
+      padding: 22px 26px;
+      max-width: 440px;
+      width: 100%;
+      box-shadow: 0 8px 0 #8c481c, 0 18px 36px rgba(0, 0, 0, 0.4);
+    }
+
+    .help-card h2 {
+      font-family: 'Lilita One', cursive;
+      font-size: 28px;
+      color: #d95224;
+      margin: 0 0 10px;
+    }
+
+    .help-list {
+      margin: 0 0 16px;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 14px;
+      color: #4f321c;
+    }
+
+    .help-spots {
+      background: #fbe9cf;
+      border: 2px solid #e7c08f;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+
+    body.on-title #ui-layer {
+      display: none;
+    }
+
+    @media (max-width: 860px) {
+      #ui-layer {
+        padding: 12px;
+      }
+      .score-value {
+        font-size: 23px;
+      }
+      .pill-card {
+        padding: 6px 11px;
+      }
+      .hint-bar {
+        font-size: 12px;
+        gap: 8px;
+        padding: 5px 12px;
+      }
+    }
+
+    @media (max-height: 480px) {
+      #title-overlay {
+        padding: 10px;
+      }
+      .title-card {
+        padding: 12px 20px;
+        max-width: 410px;
+        border-radius: 20px;
+      }
+      .title-badge {
+        margin-bottom: 4px;
+        padding: 2px 10px;
+        font-size: 11px;
+      }
+      .game-title {
+        font-size: 30px;
+        margin-bottom: 4px;
+      }
+      .game-subtitle {
+        font-size: 12px;
+        margin-bottom: 10px;
+        line-height: 1.3;
+      }
+      .controls-preview {
+        padding: 8px 10px;
+        gap: 4px 8px;
+        margin-bottom: 12px;
+        font-size: 11px;
+      }
+      .start-btn {
+        font-size: 19px;
+        padding: 9px 26px;
+      }
+    }
+
+    @media (pointer: coarse) {
+      .hint-bar {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body class="on-title">
+  <div id="game-root">
+    <canvas id="game-canvas"></canvas>
+    <div id="floating-popups"></div>
+
+    <div id="ui-layer">
+      <div class="hud-top">
+        <div class="hud-left">
+          <div class="pill-card">
+            <div>
+              <div class="score-title">Chaos Score</div>
+              <div class="score-value" id="hud-score">0</div>
+            </div>
+            <div class="best-badge" id="hud-best">Best: 0</div>
+          </div>
+          <div class="combo-pill" id="hud-combo">
+            <span class="combo-label" id="hud-combo-label">x2</span>
+            <div class="combo-bar-track"><div class="combo-bar-fill" id="hud-combo-fill"></div></div>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div class="toast-banner" id="hud-toast"></div>
+          <div class="status-pill" id="hud-status">Sneaking</div>
+        </div>
+
+        <div class="hud-right">
+          <div class="secrets-pill" title="Hidden Secret Spots">
+            <span>★ Secrets</span>
+            <span class="secrets-count" id="hud-secrets">0/5</span>
+          </div>
+          <button class="hud-btn" id="btn-mute" type="button">Sound On</button>
+          <button class="hud-btn" id="btn-help" type="button">Guide</button>
+          <button class="hud-btn" id="btn-reset" type="button">Reset</button>
+        </div>
+      </div>
+
+      <div class="hud-bottom">
+        <div class="hint-bar" id="hud-hints">
+          <span><span class="key-tag">WASD</span> Trot</span>
+          <span><span class="key-tag">Space</span> Pounce</span>
+          <span><span class="key-tag">Shift</span> Sneak</span>
+          <span><span class="key-tag">Click / E</span> Swat &amp; Scratch</span>
+          <span><span class="key-tag">Q / R-Click</span> Carry Toy</span>
+          <span><span class="key-tag">M</span> Meow</span>
+          <span><span class="key-tag">Drag Mouse</span> Look</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="title-overlay">
+      <div class="title-card">
+        <div class="title-badge">3D Cozy Sandbox Mischief</div>
+        <h1 class="game-title">Paws and Clutter</h1>
+        <p class="game-subtitle">
+          Explore the sunlit house, climb furniture to discover secret spots, knock down every mug and vase, and dodge the humans!
+        </p>
+        <div class="controls-preview">
+          <div><span class="key-tag">WASD / Arrows</span> Move</div>
+          <div><span class="key-tag">Space</span> Jump / Climb</div>
+          <div><span class="key-tag">Click / E</span> Swat &amp; Scratch</div>
+          <div><span class="key-tag">Shift</span> Sneak &amp; Hide</div>
+          <div><span class="key-tag">Q / R-Click</span> Drag Toys</div>
+          <div><span class="key-tag">Drag Mouse</span> Orbit Cam</div>
+        </div>
+        <button class="start-btn" id="btn-start" type="button">Start Mischief</button>
+      </div>
+    </div>
+
+    <div id="help-modal" class="hidden">
+      <div class="help-card">
+        <h2>Kitten Mischief Guide</h2>
+        <ul class="help-list">
+          <li><strong>Smash &amp; Topple:</strong> Swat vases, jars, mugs, plants, and books off shelves for Chaos Points and combos.</li>
+          <li><strong>Scratch Furniture:</strong> Swat sofa cushions, rugs, and study chairs for claw-mark bonus points.</li>
+          <li><strong>Sneak &amp; Hide:</strong> Hold <strong>Shift</strong> to crouch quietly and slip under tables or behind furniture when humans look!</li>
+          <li><strong>High Perches:</strong> Hop onto chairs, tables, counters, and boxes to reach all <strong>5 Secret Spots</strong>.</li>
+        </ul>
+        <div class="help-spots" id="help-spots-list"></div>
+        <button class="start-btn" id="btn-help-close" type="button" style="font-size:18px;padding:10px 24px;">Back to House</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="dist/bundle.js"></script>
+</body>
+</html>
